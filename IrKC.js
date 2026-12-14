@@ -115,7 +115,7 @@
     var x=(parseFloat(handle.style.left)||0)/(track.clientWidth-handle.offsetWidth)*225;
     var body={response:5+0.86*x,trail:this.trail};
     this.panel.querySelector(".ikc-status").textContent="در حال بررسی…";
-    this.request(this.options.verify,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(result){
+    (typeof this.options.verify==="function" ? Promise.resolve(this.options.verify(body.response,body.trail)) : this.request(this.options.verify,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})).then(function(result){
       if(result&&result.result==="success"&&result.token){
         self.verified=true;self.token=result.token;self.close();
         var check=self.root.querySelector(".ikc-check");check.innerHTML=svg("check");check.style.color="#16a36a";check.style.borderColor="#16a36a";
