@@ -1,83 +1,95 @@
 # IrKC
 
-IrKC is a single-file, client-side slider puzzle widget. The `IrKC.js` bundle includes its UI, CSS, inline Lucide SVG icons, the complete Vazirmatn variable TTF as an embedded Base64 data font, and local challenge generation and checking. It does not send network requests and does not require a backend.
+IrKC is a standalone browser CAPTCHA widget with embedded Vazirmatn, inline SVG icons, a custom SVG brand mark, and two presentation modes. Challenge creation and local matching run in the browser.
 
-## Usage
+## Inline mode
+
+Use this mode for forms, registration, comments, and a specific action on a page.
 
 ```html
 <div id="captcha"></div>
 <script src="/assets/IrKC.js"></script>
 <script>
   const captcha = IrKC.render("#captcha", {
+    mode: "inline",
     theme: "light",
-    particles: true,
-    keyboard: true,
-    onSuccess(result) {
-      console.log("Completed locally:", result);
-    }
+    onSuccess(result) { console.log(result); }
   });
 </script>
 ```
 
-The previous `IranKingCaptcha` global remains available as a compatibility alias. New integrations should use `IrKC`.
+## Entry mode
+
+Use this mode to show a full-screen verification overlay automatically when the page loads.
+
+```html
+<div id="captcha-entry"></div>
+<script src="/assets/IrKC.js"></script>
+<script>
+  const entryCaptcha = IrKC.render("#captcha-entry", {
+    mode: "entry",
+    theme: "dark",
+    onSuccess(result) { document.documentElement.dataset.verified = "true"; }
+  });
+</script>
+```
 
 ## Options
 
-- `theme`: `light` or `dark`.
-- `label`: checkbox label.
-- `challenge`: challenge title.
-- `success`: success label.
-- `error`: failed-attempt message.
-- `tolerance`: allowed position difference in canvas pixels; defaults to `7`.
-- `keyboard`: enable keyboard slider controls; defaults to `true`. Use Left/Right arrows to move, Shift + arrows for larger steps, Home/End to jump, and Enter to submit.
-- `particles`: enable the success confetti; defaults to `true`.
-- `animationDuration`: time in milliseconds before the success panel closes; defaults to `1250`.
-- `retryDelay`: time in milliseconds before a failed challenge refreshes; defaults to `850`.
-- `onOpen()`: called when the challenge opens.
-- `onClose()`: called when the challenge closes.
-- `onAttempt(result)`: called for each attempt with `{ attempt, success }`.
-- `onSuccess(result)`: called after a local match. The result includes `{ verified: true, local: true, secure: false, attempts, duration }`.
-- `onError(error)`: called after a failed attempt.
-
-## Experience and accessibility
-
-- Inline SVG icons use Lucide's 24 × 24 viewBox, 2px stroke, and rounded line caps and joins.
-- Successful verification shows a shield-check animation, expanding rings, a glowing confirmation, and optional confetti.
-- The checkbox gets an animated success state; failed attempts trigger a short shake animation.
-- The slider supports keyboard interaction and exposes slider ARIA values.
-- The widget respects `prefers-reduced-motion` and includes a dark theme.
+- mode: inline (default) or entry.
+- theme: light or dark.
+- label, challenge, success, error: UI text.
+- tolerance: allowed position difference in canvas pixels; defaults to 7.
+- keyboard: keyboard slider controls; defaults to true.
+- particles: success confetti; defaults to true.
+- animationDuration: success display duration; defaults to 1800 ms.
+- retryDelay: delay before refreshing a failed attempt; defaults to 850 ms.
+- antiBot: enable basic interaction heuristics; defaults to true.
+- minInteractionTime: minimum pointer-drag duration; defaults to 120 ms.
+- minPointerSamples: minimum recorded pointer samples; defaults to 2.
+- serverToken: optional server-issued session/challenge token passed to the verification hook.
+- verify(payload): optional synchronous or asynchronous application callback. Return true or { verified: true } to accept; any other result rejects. The payload includes a challenge ID, server token, attempt number, local match flag, and interaction telemetry.
+- onOpen(), onClose(): lifecycle callbacks.
+- onAttempt(result): called for each attempt with local result and interaction telemetry.
+- onSuccess(result): called after acceptance. Result includes verified, local, secure, serverValidated, attempts, duration, and interaction details.
+- onError(error): called after a rejected attempt.
 
 ## API
 
-- `IrKC.render(target, options)` creates and mounts the widget.
-- `instance.reset()` clears the success state.
-- `instance.destroy()` removes the widget.
-- `instance.verified` indicates whether the local puzzle was completed.
-- `IrKC.version` exposes the bundle version.
-- `IrKC.fontLicense` exposes the embedded font license text.
-- `IrKC.api.mode` is `client-only`.
+- IrKC.render(target, options) creates and mounts the widget.
+- instance.open(), instance.close(), instance.reset(), and instance.destroy() control the widget.
+- instance.verified indicates that the current widget accepted the challenge.
+- IrKC.version exposes the bundle version.
+- IrKC.fontLicense exposes the embedded font license text.
+- IrKC.api.modes lists available presentation modes.
 
-## Persian text and font
+## Security model
 
-All Persian UI strings are stored as UTF-8 Base64 and decoded at runtime, so the obfuscator does not split or corrupt Persian characters. The font is embedded directly in the JavaScript as Base64 and loaded through a data URL. The widget does not depend on a locally installed Vazirmatn font or an external font request. The embedded font is applied to all widget descendants.
+The built-in puzzle is generated and checked in the browser. Basic anti-bot heuristics (drag duration and pointer samples) only deter unsophisticated automation; they are not proof of a human and can be bypassed by a determined bot or modified browser.
 
-## Important security limitation
+The optional verify(payload) hook lets an application ask its backend for an additional decision, but it does not make the locally generated puzzle server-verifiable. For meaningful protection on login, registration, payments, or sensitive forms, the backend must issue a one-time challenge bound to a session, validate a server-held answer or signed proof, enforce expiry and replay protection, rate-limit attempts, and make the protected action conditional on that server response. Never trust instance.verified, onSuccess, or a client-supplied localMatch as authorization.
 
-This build is intentionally 100% client-side. It is suitable for UI demos, low-stakes friction, offline pages, and casual bot deterrence. It is **not a secure CAPTCHA or proof of human identity**: a visitor controls their browser and can inspect or modify JavaScript, read the local answer, skip the check, or call the success callback directly. Obfuscation can make casual inspection harder, but cannot make client-side verification trustworthy. Do not use this as the only protection for login, registration, payments, forms with sensitive actions, or APIs.
+## Font and branding
+
+Vazirmatn is embedded as Base64 in the JavaScript and applied with bold weight across the widget. Persian UI strings are Base64-encoded. The custom brand mark is available as IrKC-logo.svg; the widget also renders its mark inline.
+
+## Accessibility and motion
+
+The slider supports keyboard navigation and ARIA slider values. Reduced-motion preferences are respected. The success state displays the shield animation and a clear «تأیید شد» confirmation.
 
 ## Licenses
 
-The bundled Vazirmatn variable TTF is distributed under the SIL Open Font License 1.1. The full license text is included in the JavaScript bundle. Upstream: https://github.com/rastikerdar/vazirmatn
+The bundled Vazirmatn variable TTF is distributed under the SIL Open Font License 1.1; the license text is included in the JavaScript bundle. Upstream: https://github.com/rastikerdar/vazirmatn
 
-Lucide icons are distributed under the ISC License. Project: https://lucide.dev/
+Lucide icon artwork is distributed under the ISC License. Project: https://lucide.dev/
 
 ## Obfuscated build
 
-The repository includes a pinned `javascript-obfuscator` build and a GitHub Actions workflow. Every push changing `IrKC.js`, `package.json`, or the workflow triggers a build. Download the `IrKC-obfuscated` artifact from the Actions run; it contains one ready-to-host file at `dist/IrKC.js`. Run locally with:
+The repository includes a pinned javascript-obfuscator build and a GitHub Actions workflow. Download the IrKC-obfuscated artifact from Actions; it contains dist/IrKC.js. Build locally:
 
 ```bash
 npm install
 npm run build:obf
 ```
 
-The build deliberately disables the obfuscator's string-array and split-string transforms. Persian strings are already Base64-encoded in the source and decoded safely by the widget. Obfuscation is not a security boundary.
+Obfuscation is not a security boundary.
