@@ -1,0 +1,30 @@
+name: Build Obfuscated IranKingCaptcha
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - "IrKC.js"
+      - "package.json"
+      - ".github/workflows/obfuscate.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  obfuscate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm install
+      - run: npm run build:obf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IranKingCaptcha-obfuscated
+          path: dist/IrKC.js
+          if-no-files-found: error
