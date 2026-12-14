@@ -93,7 +93,6 @@
 .ikc-root[data-theme="light"] .ikc-logo-word,.ikc-root[data-theme="light"] .ikc-brandmark{color:#20242b}
 .ikc-status.ikc-status-pending{color:#5d78ca}
 @keyframes ikc-success-glow{0%{box-shadow:0 0 0 0 #72ffc000,0 0 0 #72ffc000}50%{box-shadow:0 0 0 12px #72ffc020,0 0 65px #72ffc080}100%{box-shadow:0 0 0 5px #72ffc010,0 0 36px #72ffc055}}
-.ikc-success-orbit{animation:ikc-orbit-pop .65s cubic-bezier(.18,1.5,.4,1) both,ikc-success-glow 1.8s .45s ease-in-out infinite alternate}
 @media(prefers-reduced-motion:reduce){.ikc-success-orbit{animation:none!important}}
 `;
   var ICONS = {
@@ -268,10 +267,6 @@
       layer.querySelector(".ikc-success-title").textContent=decodeFa("2KrYo9uM24zYryDYtNiv");
       layer.querySelector(".ikc-success-sub").textContent=decodeFa("2YfZiNuM2Kog2LTZhdinINio2Kcg2YXZiNmB2YLbjNiqINiq2KPbjNuM2K8g2LTYrw==");
       self.panel.querySelector(".ikc-stage").appendChild(layer);
-      if(self.options.particles!==false&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-        var colors=["#8effc5","#8fb4ff","#ffe08a","#ff9fbd","#ffffff"];
-        for(var ci=0;ci<28;ci++){var bit=document.createElement("i");bit.className="ikc-confetti";bit.style.setProperty("--x",(8+Math.random()*84)+"%");bit.style.setProperty("--y",(15+Math.random()*55)+"%");bit.style.setProperty("--w",(3+Math.random()*5)+"px");bit.style.setProperty("--h",(5+Math.random()*8)+"px");bit.style.setProperty("--c",colors[ci%colors.length]);bit.style.setProperty("--dx",(-100+Math.random()*200)+"px");bit.style.setProperty("--dy",(45+Math.random()*125)+"px");bit.style.setProperty("--r",(Math.random()*720-360)+"deg");bit.style.setProperty("--t",(750+Math.random()*650)+"ms");bit.style.setProperty("--d",(Math.random()*180)+"ms");self.panel.querySelector(".ikc-stage").appendChild(bit)}
-      }
       var result={verified:true,local:true,secure:false,serverValidated:false,localOnly:true,attempts:self.attempts,duration:self.openedAt?self.completedAt-self.openedAt:0,interaction:interaction};
       if(self.options.onSuccess)self.options.onSuccess(result);
       setTimeout(function(){if(self.panel)self.close()},Math.max(1500,Number(self.options.animationDuration)||1800));
