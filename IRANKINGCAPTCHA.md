@@ -47,11 +47,9 @@ Use this mode to show a full-screen verification overlay automatically when the 
 - antiBot: enable basic interaction heuristics; defaults to true.
 - minInteractionTime: minimum pointer-drag duration; defaults to 180 ms.
 - minPointerSamples: minimum recorded pointer samples; defaults to 3.
-- serverToken: optional server-issued session/challenge token passed to the verification hook.
-- verify(payload): optional synchronous or asynchronous application callback. Return true or { verified: true } to accept; any other result rejects. The payload includes a challenge ID, server token, attempt number, local match flag, and interaction telemetry.
 - onOpen(), onClose(): lifecycle callbacks.
 - onAttempt(result): called for each attempt with local result and interaction telemetry.
-- onSuccess(result): called after acceptance. Result includes verified, local, secure, serverValidated, attempts, duration, and interaction details.
+- onSuccess(result): called after acceptance. Result includes verified, local, secure, serverValidated, localOnly, attempts, duration, and interaction details. `serverValidated` is always false.
 - onError(error): called after a rejected attempt.
 
 ## API
@@ -67,7 +65,7 @@ Use this mode to show a full-screen verification overlay automatically when the 
 
 The built-in puzzle is generated and checked in the browser. Basic anti-bot heuristics (trusted pointer events, drag duration, pointer samples, and movement speed) only deter unsophisticated automation; they are not proof of a human and can be bypassed by a determined bot or modified browser.
 
-The optional verify(payload) hook lets an application ask its backend for an additional decision, but it does not make the locally generated puzzle server-verifiable. For meaningful protection on login, registration, payments, or sensitive forms, the backend must issue a one-time challenge bound to a session, validate a server-held answer or signed proof, enforce expiry and replay protection, rate-limit attempts, and make the protected action conditional on that server response. Never trust instance.verified, onSuccess, or a client-supplied localMatch as authorization.
+IrKC 2.4.0 is intentionally local-only: it does not call fetch, XMLHttpRequest, or any verification API. It works in a standalone HTML page and does not require a backend. The local result is suitable for UI demonstrations and friction only; it is not authorization and can be bypassed by modifying the page or JavaScript. Do not use a client-side-only CAPTCHA as the sole protection for login, registration, payments, or sensitive actions.
 
 ## Font and branding
 
