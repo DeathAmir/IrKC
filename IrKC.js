@@ -227,7 +227,7 @@
       var range=self.captcha.range,position=self.captcha.startX+(x/max)*range;
       self.position=position;handle.style.left=x+"px";handle.setAttribute("aria-valuenow",String(Math.round((x/max)*194)));
       self.panel.querySelector(".ikc-progress").style.width=(x+handle.offsetWidth)+"px";
-      self.panel.querySelector(".ikc-piece").style.left=(position-7)*scale+"px";
+      self.panel.querySelector(".ikc-piece").style.left=(position-16)*scale+"px";
       self.trail.x.push(Math.round(x));self.trail.y.push(Math.round(e.clientY));self.trail.t.push(Date.now());
     });
     handle.addEventListener("pointerup",function(){if(self.dragging){self.dragging=false;self.submit()}});
