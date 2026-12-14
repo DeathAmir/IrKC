@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>IrKC — Local CAPTCHA Demo</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111a2b;--line:rgba(255,255,255,.09);--muted:#91a0b8;--gold:#e7bd72;--text:#f4f7fc}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#24334c 0,transparent 55%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;display:grid;place-items:center;padding:28px}
+main{width:min(100%,480px);background:linear-gradient(145deg,rgba(23,35,55,.96),rgba(13,20,34,.98));border:1px solid var(--line);border-radius:26px;padding:30px;box-shadow:0 28px 90px #0008}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.brand-mark{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;color:#111827;background:linear-gradient(145deg,#ffe4a8,#c99445);box-shadow:0 8px 24px #d9a64b35}
+.brand-mark svg{width:25px}
+.brand strong{font-size:19px;letter-spacing:.4px}
+.brand small{display:block;color:var(--muted);font-size:11px;margin-top:4px;direction:ltr;text-align:right}
+h1{font-size:25px;margin:0 0 9px}
+.sub{color:var(--muted);font-size:13px;line-height:2;margin:0 0 26px}
+.field{display:grid;gap:9px;margin:16px 0}
+label{font-size:12px;color:#c5cede}
+input{width:100%;border:1px solid var(--line);background:#0b1220;color:white;border-radius:13px;padding:14px 15px;outline:none;font:inherit;transition:.2s}
+input:focus{border-color:#c99b54;box-shadow:0 0 0 3px #c99b541c}
+#captcha{margin:22px 0 14px;min-height:60px}
+.status{min-height:24px;color:#aab8ca;font-size:12px;line-height:1.9;margin:12px 0}
+.status.ok{color:#7ee5b0}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.primary,.secondary{border-radius:13px;padding:13px 17px;border:1px solid transparent;transition:.2s}
+.primary{background:linear-gradient(135deg,#f3d49a,#c89445);color:#17130d;font-weight:800;flex:1}
+.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.primary:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.secondary{background:#ffffff08;border-color:var(--line);color:#dce5f2}
+.note{border-top:1px solid var(--line);margin-top:24px;padding-top:17px;color:#8492a8;font-size:11px;line-height:2}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid #67dba333;background:#67dba311;color:#8ce9bd;border-radius:99px;padding:5px 9px;font-size:10px;margin-bottom:17px}
+.pill i{width:6px;height:6px;background:#67dba3;border-radius:50%;box-shadow:0 0 10px #67dba3}
+</style>
+<script src="./IrKC.js"></script>
+</head>
+<body>
+<main>
+  <div class="brand">
+    <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 20 6v5.5c0 5.2-3.4 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 18.5 4 16.7 4 11.5V6l8-3.2Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+    <div><strong>IrKC</strong><small>LOCAL HUMAN CHECK</small></div>
+  </div>
+  <div class="pill"><i></i> اجرای کاملاً محلی · بدون API</div>
+  <h1>خوش اومدی 👋</h1>
+  <p class="sub">برای فعال شدن دکمه ورود، کپچا رو حل کن. این نمونه هیچ درخواست شبکه‌ای برای تأیید ارسال نمی‌کنه.</p>
+  <div class="field"><label for="username">نام کاربری</label><input id="username" autocomplete="username" placeholder="نام کاربری"></div>
+  <div class="field"><label for="password">رمز عبور</label><input id="password" type="password" autocomplete="current-password" placeholder="رمز عبور"></div>
+  <div id="captcha"></div>
+  <div id="status" class="status" aria-live="polite">در انتظار تأیید کپچا…</div>
+  <div class="actions">
+    <button id="login" class="primary" type="button" disabled>ورود به حساب</button>
+    <button id="reset" class="secondary" type="button">شروع دوباره</button>
+  </div>
+  <div class="note">این دموی مستقل برای تست رابط کاربری است. نتیجه فقط در همین مرورگر نگهداری می‌شود و برای محافظت واقعی از حساب یا API کافی نیست.</div>
+</main>
+<script>
+(function(){
+  "use strict";
+  var status=document.getElementById("status");
+  var login=document.getElementById("login");
+  var reset=document.getElementById("reset");
+  var captcha;
+  function setVerified(result){
+    login.disabled=false;
+    status.className="status ok";
+    status.textContent="✓ تأیید شد؛ کپچا با موفقیت در همین مرورگر حل شد.";
+  }
+  function mount(){
+    login.disabled=true;
+    status.className="status";
+    status.textContent="در انتظار تأیید کپچا…";
+    if(captcha)captcha.destroy();
+    captcha=IrKC.render("#captcha",{
+      mode:"inline",
+      theme:"dark",
+      antiBot:true,
+      particles:true,
+      keyboard:true,
+      onSuccess:setVerified,
+      onError:function(){status.textContent="تعامل پذیرفته نشد؛ دوباره امتحان کن.";}
+    });
+  }
+  login.addEventListener("click",function(){
+    if(login.disabled)return;
+    status.textContent="دموی محلی: کپچا حل شده است. اینجا می‌توانی ادامه رابط کاربری را اجرا کنی.";
+  });
+  reset.addEventListener("click",mount);
+  mount();
+})();
+</script>
+</body>
+</html>
