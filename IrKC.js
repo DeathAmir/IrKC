@@ -38,6 +38,7 @@
   function svg(name){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[name]||'')+'</svg>';}
   function dataUrl(value){
     if(typeof value==="string") return value.indexOf("data:")===0?value:"data:image/png;base64,"+value;
+    if(value && value.type==="Buffer" && Array.isArray(value.data)) value=value.data;
     if(Array.isArray(value)) return "data:image/png;base64,"+btoa(value.map(function(n){return String.fromCharCode(n)}).join(""));
     return "";
   }
@@ -85,7 +86,7 @@
     var self=this; if(!this.panel)return;
     var status=this.panel.querySelector(".ikc-status"); status.textContent="در حال بارگذاری…";
     this.panel.querySelector(".ikc-handle").style.left="0px";
-    this.panel.querySelector(".ikc-piece").style.left="0px";
+    this.panel.querySelector(".ikc-piece").style.left="5px";
     this.panel.querySelector(".ikc-progress").style.width="0";
     this.trail={x:[0],y:[0]};
     this.request(this.options.create,{method:"GET"}).then(function(data){
@@ -103,7 +104,7 @@
       var max=track.clientWidth-handle.offsetWidth, x=Math.max(0,Math.min(max,self.startLeft+e.clientX-self.startX)), y=e.clientY-self.startY;
       handle.style.left=x+"px";self.panel.querySelector(".ikc-progress").style.width=(x+handle.offsetWidth)+"px";
       var stage=self.panel.querySelector(".ikc-stage"), ratio=stage.clientWidth/track.clientWidth;
-      self.panel.querySelector(".ikc-piece").style.left=(x*ratio)+"px";
+      self.panel.querySelector(".ikc-piece").style.left=(5+x*ratio*0.86)+"px";
       self.trail.x.push(x);self.trail.y.push(y);
     });
     handle.addEventListener("pointerup",function(){if(!self.dragging)return;self.dragging=false;self.submit()});
