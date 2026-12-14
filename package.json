@@ -1,6 +1,6 @@
 {
   "name": "irankingcaptcha",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "private": true,
   "description": "IrKC browser CAPTCHA with entry and inline modes, embedded bold Vazirmatn, SVG branding and optional server verification hook",
   "scripts": {
