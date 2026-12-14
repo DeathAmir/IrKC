@@ -121,9 +121,9 @@
   }
   function IranKingCaptcha(options){
     if(!(this instanceof IranKingCaptcha)) return new IranKingCaptcha(options);
-    this.options=Object.assign({theme:"light",mode:"inline",language:"fa",antiBot:true,minInteractionTime:120,minPointerSamples:2,serverToken:null,verify:null,label:decodeFa("2YXZhiDYsdio2KfYqiDZhtuM2LPYqtmF"),challenge:decodeFa("2YLYt9i52Ycg2LHYpyDYr9ixINis2KfbjCDYr9ix2LPYqiDZgtix2KfYsSDYr9mH24zYrw=="),success:decodeFa("2KrYo9uM24zYryDYtNiv"),error:decodeFa("2K/ZiNio2KfYsdmHINiq2YTYp9i0INqp2YbbjNiv"),tolerance:7,keyboard:true,particles:true,animationDuration:1250,retryDelay:850},options||{});
+    this.options=Object.assign({theme:"light",mode:"inline",language:"fa",antiBot:true,minInteractionTime:180,minPointerSamples:3,maxPointerSpeed:4.5,serverToken:null,verify:null,label:decodeFa("2YXZhiDYsdio2KfYqiDZhtuM2LPYqtmF"),challenge:decodeFa("2YLYt9i52Ycg2LHYpyDYr9ixINis2KfbjCDYr9ix2LPYqiDZgtix2KfYsSDYr9mH24zYrw=="),success:decodeFa("2KrYo9uM24zYryDYtNiv"),error:decodeFa("2K/ZiNio2KfYsdmHINiq2YTYp9i0INqp2YbbjNiv"),tolerance:7,keyboard:true,particles:true,animationDuration:1250,retryDelay:850},options||{});
     injectFont(FONT_BASE64);
-    this.verified=false;this.token=null;this.dragging=false;this.trail={x:[],y:[]};this.localOnly=true;this.attempts=0;this.openedAt=0;this.completedAt=0;this.inputMethod="pointer";this.dragStartedAt=0;this.challengeId=null;
+    this.verified=false;this.token=null;this.dragging=false;this.trail={x:[],y:[]};this.localOnly=true;this.attempts=0;this.openedAt=0;this.completedAt=0;this.inputMethod="pointer";this.dragStartedAt=0;this.challengeId=null;this.trustedPointer=false;
   }
   IranKingCaptcha.prototype.mount=function(target){
     var el=typeof target==="string"?document.querySelector(target):target;
@@ -213,7 +213,7 @@
     handle.addEventListener("keydown",function(e){if(!self.captcha||!self.options.keyboard)return;var max=Math.max(1,track.clientWidth-handle.offsetWidth),current=parseFloat(handle.style.left)||0,next=current;if(e.key==="ArrowRight")next+=e.shiftKey?20:5;else if(e.key==="ArrowLeft")next-=e.shiftKey?20:5;else if(e.key==="Home")next=0;else if(e.key==="End")next=max;else if(e.key==="Enter"){e.preventDefault();self.submit();return}else return;e.preventDefault();next=Math.max(0,Math.min(max,next));self.inputMethod="keyboard";var stage=self.panel.querySelector(".ikc-stage"),scale=stage.clientWidth/250,pos=self.captcha.startX+(next/max)*self.captcha.range;handle.style.left=next+"px";handle.setAttribute("aria-valuenow",String(Math.round((next/max)*194)));self.position=pos;self.panel.querySelector(".ikc-progress").style.width=(next+handle.offsetWidth)+"px";self.panel.querySelector(".ikc-piece").style.left=(pos-7)*scale+"px"});
     handle.addEventListener("pointerdown",function(e){
       if(!self.captcha)return;
-      self.dragging=true;self.inputMethod="pointer";self.dragStartedAt=Date.now();self.startX=e.clientX;self.startLeft=parseFloat(handle.style.left)||0;handle.focus();
+      self.dragging=true;self.inputMethod="pointer";self.trustedPointer=e.isTrusted===true;self.dragStartedAt=Date.now();self.startX=e.clientX;self.startLeft=parseFloat(handle.style.left)||0;handle.focus();
       self.trail={x:[],y:[],t:[]};handle.setPointerCapture(e.pointerId);
     });
     handle.addEventListener("pointermove",function(e){
@@ -239,8 +239,8 @@
     var times=this.trail.t||[],xs=this.trail.x||[],ys=this.trail.y||[];
     var elapsed=this.dragStartedAt?Date.now()-this.dragStartedAt:0,pathLength=0,maxSpeed=0;
     for(var i=1;i<xs.length;i++){var dx=xs[i]-xs[i-1],dy=(ys[i]||0)-(ys[i-1]||0),dt=Math.max(1,(times[i]||0)-(times[i-1]||0)),dist=Math.sqrt(dx*dx+dy*dy);pathLength+=dist;maxSpeed=Math.max(maxSpeed,dist/dt)}
-    var interaction={method:this.inputMethod,duration:elapsed,pointerSamples:xs.length,pathLength:Math.round(pathLength),maxSpeed:Number(maxSpeed.toFixed(3))};
-    var suspicious=this.options.antiBot!==false&&this.inputMethod==="pointer"&&localMatch&&(elapsed<Number(this.options.minInteractionTime||120)||xs.length<Number(this.options.minPointerSamples||2));
+    var interaction={method:this.inputMethod,trustedInput:this.inputMethod!=="pointer"||this.trustedPointer,duration:elapsed,pointerSamples:xs.length,pathLength:Math.round(pathLength),maxSpeed:Number(maxSpeed.toFixed(3))};
+    var suspicious=this.options.antiBot!==false&&this.inputMethod==="pointer"&&localMatch&&(!this.trustedPointer||elapsed<Number(this.options.minInteractionTime||180)||xs.length<Number(this.options.minPointerSamples||3)||maxSpeed>Number(this.options.maxPointerSpeed||4.5));
     var accepted=localMatch&&!suspicious;
     if(this.options.onAttempt)this.options.onAttempt({attempt:this.attempts,success:accepted,localMatch:localMatch,suspicious:suspicious,interaction:interaction});
     var reject=function(message){
@@ -281,7 +281,7 @@
     }else finalize();
   };
   IranKingCaptcha.prototype.reset=function(){this.verified=false;this.token=null;this.attempts=0;this.completedAt=0;if(this.root){this.root.classList.remove("ikc-verified");this.root.querySelector(".ikc-check").innerHTML="";this.root.querySelector(".ikc-label").textContent=this.options.label}if(this.panel)this.load()};
-  IranKingCaptcha.prototype.destroy=function(){this.close();if(this.el)this.el.innerHTML="";this.el=null;this.root=null};
+  IranKingCaptcha.prototype.destroy=function(){this.close();if(this.el&&this.options.mode!=="entry")this.el.innerHTML="";this.el=null;this.root=null};
   IranKingCaptcha.render=function(target,options){return new IranKingCaptcha(options).mount(target)};
   IranKingCaptcha.version="2.3.0";
   IranKingCaptcha.fontLicense=FONT_LICENSE;
