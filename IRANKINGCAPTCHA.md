@@ -1,57 +1,47 @@
 # IranKingCaptcha
 
-A standalone browser CAPTCHA bundle. The complete widget, styles, SVG icons, and the full Vazirmatn variable font (all weights) are embedded in `IrKC.js`. No React, jQuery, external CSS, font request, or icon CDN is required.
+IranKingCaptcha is a single-file, client-side slider puzzle widget. The `IrKC.js` bundle includes its UI, CSS, SVG icons, the full Vazirmatn variable TTF, and the complete challenge-generation and local-checking flow. It does not send network requests and does not require a backend.
 
-## Browser usage
+## Usage
 
 ```html
 <div id="captcha"></div>
 <script src="/assets/IrKC.js"></script>
 <script>
   const captcha = IranKingCaptcha.render("#captcha", {
-    create: "/captcha/create",
-    verify: "/captcha/verify",
-    onSuccess(token) {
-      console.log("Verified:", token);
+    onSuccess(result) {
+      console.log("Completed locally:", result.verified);
     }
   });
 </script>
 ```
 
-The `create` endpoint must return the original IrKC payload shape:
-
-```json
-{
-  "data": {
-    "background": { "type": "Buffer", "data": [/* PNG bytes */] },
-    "slider": { "type": "Buffer", "data": [/* PNG bytes */] }
-  }
-}
-```
-
-The `verify` endpoint receives JSON with `response` and `trail`, and returns `{ "result": "success", "token": "..." }` only after server-side validation. Challenge generation and answer verification remain server-side; the browser bundle handles rendering, drag input, API requests, and token delivery.
+That is all the setup required. The widget creates a new illustrated puzzle in Canvas whenever it opens or reloads. The user drags the piece with a mouse, touch screen, or pen. The widget checks the final position locally.
 
 ## Options
 
-- `create`: challenge URL or a function receiving the request init object.
-- `verify`: verification URL or a function called as `verify(response, trail)`.
-- `label`, `challenge`, `success`, `error`: UI strings.
-- `credentials`: fetch credentials mode; defaults to `include`.
-- `onSuccess(token)`, `onError(error)`: callbacks.
+- `label`: checkbox label.
+- `challenge`: challenge title.
+- `success`: success label.
+- `error`: failed-attempt message.
+- `tolerance`: allowed position difference in canvas pixels; defaults to `7`.
+- `onSuccess(result)`: called after a local match. The result is `{ verified: true, local: true, secure: false }`.
+- `onError(error)`: called after a failed attempt.
 
-## JavaScript API
+## API
 
-- `IranKingCaptcha.render(target, options)` mounts a widget.
-- `instance.reset()` resets the visible verification state.
+- `IranKingCaptcha.render(target, options)` creates and mounts the widget.
+- `instance.reset()` clears the success state.
 - `instance.destroy()` removes the widget.
-- `instance.token` contains the token after successful verification.
+- `instance.verified` indicates whether the local puzzle was completed.
 - `IranKingCaptcha.version` exposes the bundle version.
-- `IranKingCaptcha.fontLicense` exposes the embedded font license notice.
+- `IranKingCaptcha.fontLicense` exposes the embedded font license text.
+- `IranKingCaptcha.api.mode` is `client-only`.
 
-## Security
+## Important security limitation
 
-Do not compare slider position or validate answers only in client-side JavaScript. Keep the answer, session binding, expiry, replay protection, rate limits, and motion checks on the server. Use HTTPS and issue short-lived, single-use verification tokens.
+This build is intentionally 100% client-side. It is suitable for UI demos, low-stakes friction, offline pages, and casual bot deterrence. It is **not a secure CAPTCHA or proof of human identity**: a visitor controls their browser and can inspect or modify JavaScript, read the local answer, skip the check, or call the success callback directly. Obfuscation can make casual inspection harder, but cannot make client-side verification trustworthy. Do not use this as the only protection for login, registration, payments, forms with sensitive actions, or APIs.
 
 ## Font license
 
-The bundled Vazirmatn v33.003 variable TTF is distributed under the SIL Open Font License 1.1. The full license text is included in the JavaScript bundle and exposed through `IranKingCaptcha.fontLicense`. Upstream: https://github.com/rastikerdar/vazirmatn
+The bundled Vazirmatn v33.003 variable TTF is distributed under the SIL Open Font License 1.1. The full license text is included in the JavaScript bundle. Upstream: https://github.com/rastikerdar/vazirmatn
