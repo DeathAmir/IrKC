@@ -45,3 +45,14 @@ This build is intentionally 100% client-side. It is suitable for UI demos, low-s
 ## Font license
 
 The bundled Vazirmatn v33.003 variable TTF is distributed under the SIL Open Font License 1.1. The full license text is included in the JavaScript bundle. Upstream: https://github.com/rastikerdar/vazirmatn
+
+## Obfuscated single-file build
+
+The repository includes a pinned `javascript-obfuscator` build and a GitHub Actions workflow. Every push changing `IrKC.js`, `package.json`, or the workflow triggers a build. Download the `IranKingCaptcha-obfuscated` artifact from the Actions run; it contains one ready-to-host file at `dist/IrKC.js`. You can also run the same build locally with:
+
+```bash
+npm install
+npm run build:obf
+```
+
+Obfuscation only raises the effort required for casual source inspection. It does not make client-side verification secure.
