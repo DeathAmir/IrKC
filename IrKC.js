@@ -117,7 +117,7 @@
     var source=document.createElement("canvas");source.width=w;source.height=h;source.getContext("2d").drawImage(c,0,0);
     var piece=document.createElement("canvas");piece.width=68;piece.height=68;
     var pg=piece.getContext("2d");pg.save();puzzlePath(pg,7,7);pg.clip();
-    pg.drawImage(source,x,y,60,60,7,7,60,60);pg.restore();
+    pg.drawImage(source,x-7,y-7,68,68,0,0,68,68);pg.restore();
     pg.save();puzzlePath(g,x,y);g.globalCompositeOperation="destination-out";g.fillStyle="#000";g.fill();g.restore();
     g.save();puzzlePath(g,x,y);g.strokeStyle="rgba(255,255,255,.75)";g.lineWidth=1.5;g.stroke();g.restore();
     var pc=piece.getContext("2d");pc.save();puzzlePath(pc,7,7);pc.strokeStyle="rgba(255,255,255,.8)";pc.lineWidth=1.5;pc.stroke();pc.restore();
