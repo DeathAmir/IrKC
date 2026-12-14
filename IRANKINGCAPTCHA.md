@@ -65,7 +65,7 @@ Use this mode to show a full-screen verification overlay automatically when the 
 
 The built-in puzzle is generated and checked in the browser. Basic anti-bot heuristics (trusted pointer events, drag duration, pointer samples, and movement speed) only deter unsophisticated automation; they are not proof of a human and can be bypassed by a determined bot or modified browser.
 
-IrKC 2.4.0 is intentionally local-only: it does not call fetch, XMLHttpRequest, or any verification API. It works in a standalone HTML page and does not require a backend. The local result is suitable for UI demonstrations and friction only; it is not authorization and can be bypassed by modifying the page or JavaScript. Do not use a client-side-only CAPTCHA as the sole protection for login, registration, payments, or sensitive actions.
+IrKC 2.4.1 is intentionally local-only: it does not call fetch, XMLHttpRequest, or any verification API. It works in a standalone HTML page and does not require a backend. The local result is suitable for UI demonstrations and friction only; it is not authorization and can be bypassed by modifying the page or JavaScript. Do not use a client-side-only CAPTCHA as the sole protection for login, registration, payments, or sensitive actions.
 
 ## Font and branding
 
@@ -73,7 +73,7 @@ Vazirmatn is embedded as Base64 in the JavaScript and applied with bold weight a
 
 ## Accessibility and motion
 
-The slider supports keyboard navigation and ARIA slider values. Reduced-motion preferences are respected. The success state displays the shield animation and a clear «تأیید شد» confirmation.
+The slider supports keyboard navigation and ARIA slider values. Reduced-motion preferences are respected. The success state uses a restrained checkmark confirmation with colors adapted to the selected theme.
 
 ## Licenses
 
