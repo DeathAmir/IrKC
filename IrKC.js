@@ -115,9 +115,9 @@
     g.font="bold 19px sans-serif";g.fillStyle="rgba(255,255,255,.18)";
     g.fillText("IRAN KING",14,28);g.font="12px sans-serif";g.fillText("SECURITY CHECK",15,136);
     var source=document.createElement("canvas");source.width=w;source.height=h;source.getContext("2d").drawImage(c,0,0);
-    var piece=document.createElement("canvas");piece.width=size+14;piece.height=size+14;
+    var piece=document.createElement("canvas");piece.width=68;piece.height=68;
     var pg=piece.getContext("2d");pg.save();puzzlePath(pg,7,7);pg.clip();
-    pg.drawImage(source,x,y,size,size,7,7,size,size);pg.restore();
+    pg.drawImage(source,x,y,60,60,7,7,60,60);pg.restore();
     pg.save();puzzlePath(g,x,y);g.globalCompositeOperation="destination-out";g.fillStyle="#000";g.fill();g.restore();
     g.save();puzzlePath(g,x,y);g.strokeStyle="rgba(255,255,255,.75)";g.lineWidth=1.5;g.stroke();g.restore();
     var pc=piece.getContext("2d");pc.save();puzzlePath(pc,7,7);pc.strokeStyle="rgba(255,255,255,.8)";pc.lineWidth=1.5;pc.stroke();pc.restore();
@@ -131,8 +131,8 @@
     var stage=this.panel.querySelector(".ikc-stage"),scale=stage.clientWidth/250;
     var bg=this.panel.querySelector(".ikc-bg"),piece=this.panel.querySelector(".ikc-piece");
     bg.src=this.captcha.background;piece.src=this.captcha.slider;
-    piece.style.width=62*scale+"px";piece.style.height=62*scale+"px";
-    piece.style.left=this.captcha.startX*scale+"px";piece.style.top=(this.captcha.targetY||50)*scale+"px";
+    piece.style.width=68*scale+"px";piece.style.height=68*scale+"px";
+    piece.style.left=(this.captcha.startX-7)*scale+"px";piece.style.top=43*scale+"px";
     this.panel.querySelector(".ikc-handle").style.left="0px";
     this.panel.querySelector(".ikc-progress").style.width="0";
     this.panel.querySelector(".ikc-hint").textContent="برای تکمیل، بکشید";
@@ -153,7 +153,7 @@
       var range=self.captcha.range,position=self.captcha.startX+(x/max)*range;
       self.position=position;handle.style.left=x+"px";
       self.panel.querySelector(".ikc-progress").style.width=(x+handle.offsetWidth)+"px";
-      self.panel.querySelector(".ikc-piece").style.left=position*scale+"px";
+      self.panel.querySelector(".ikc-piece").style.left=(position-7)*scale+"px";
       self.trail.x.push(Math.round(x));self.trail.y.push(Math.round(e.clientY));
     });
     handle.addEventListener("pointerup",function(){if(self.dragging){self.dragging=false;self.submit()}});
