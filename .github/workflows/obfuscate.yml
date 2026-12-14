@@ -1,4 +1,4 @@
-name: Build Obfuscated IranKingCaptcha
+name: Build Obfuscated IrKC
 
 on:
   workflow_dispatch:
@@ -24,6 +24,6 @@ jobs:
       - run: npm run build:obf
       - uses: actions/upload-artifact@v4
         with:
-          name: IranKingCaptcha-obfuscated
+          name: IrKC-obfuscated
           path: dist/IrKC.js
           if-no-files-found: error
