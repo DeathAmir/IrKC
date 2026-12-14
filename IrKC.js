@@ -45,9 +45,9 @@
     return "";
   }
   function injectFont(base64){
-    if(!base64 || injectFont.done) return;
+    if(injectFont.done) return;
     var style=document.createElement("style");
-    style.textContent='@font-face{font-family:IKCVazir;src:url(data:font/ttf;base64,'+base64+') format("truetype");font-weight:100 900;font-display:swap}';
+    style.textContent=CSS+(base64?'@font-face{font-family:IKCVazir;src:url(data:font/ttf;base64,'+base64+') format("truetype");font-style:normal;font-weight:100 900;font-display:swap}':'');
     document.head.appendChild(style); injectFont.done=true;
   }
   function IranKingCaptcha(options){
