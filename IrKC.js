@@ -79,10 +79,6 @@
     setTimeout(function(){document.addEventListener("pointerdown",self.outside)},0);
   };
   IranKingCaptcha.prototype.close=function(){if(this.panel){this.panel.remove();this.panel=null}if(this.outside)document.removeEventListener("pointerdown",this.outside)};
-  IranKingCaptcha.prototype.request=function(url,init){
-    if(typeof url==="function") return Promise.resolve(url(init));
-    return fetch(url,Object.assign({credentials:this.options.credentials},init||{})).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()});
-  };
   function puzzlePath(ctx,x,y){
     ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+14,y);
     ctx.bezierCurveTo(x+10,y-9,x+17,y-15,x+24,y-12);
