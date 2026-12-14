@@ -1,6 +1,6 @@
-# IranKingCaptcha
+# IrKC
 
-IranKingCaptcha is a single-file, client-side slider puzzle widget. The `IrKC.js` bundle includes its UI, CSS, SVG icons, the full Vazirmatn variable TTF, and the complete challenge-generation and local-checking flow. It does not send network requests and does not require a backend.
+IrKC is a single-file, client-side slider puzzle widget. The `IrKC.js` bundle includes its UI, CSS, SVG icons, the complete Vazirmatn variable TTF as an embedded Base64 data font, and the challenge-generation and local-checking flow. It does not send network requests and does not require a backend.
 
 ## Usage
 
@@ -8,7 +8,7 @@ IranKingCaptcha is a single-file, client-side slider puzzle widget. The `IrKC.js
 <div id="captcha"></div>
 <script src="/assets/IrKC.js"></script>
 <script>
-  const captcha = IranKingCaptcha.render("#captcha", {
+  const captcha = IrKC.render("#captcha", {
     onSuccess(result) {
       console.log("Completed locally:", result.verified);
     }
@@ -16,7 +16,7 @@ IranKingCaptcha is a single-file, client-side slider puzzle widget. The `IrKC.js
 </script>
 ```
 
-That is all the setup required. The widget creates a new illustrated puzzle in Canvas whenever it opens or reloads. The user drags the piece with a mouse, touch screen, or pen. The widget checks the final position locally.
+The previous `IranKingCaptcha` global remains available as a compatibility alias. New integrations should use `IrKC`.
 
 ## Options
 
@@ -30,13 +30,17 @@ That is all the setup required. The widget creates a new illustrated puzzle in C
 
 ## API
 
-- `IranKingCaptcha.render(target, options)` creates and mounts the widget.
+- `IrKC.render(target, options)` creates and mounts the widget.
 - `instance.reset()` clears the success state.
 - `instance.destroy()` removes the widget.
 - `instance.verified` indicates whether the local puzzle was completed.
-- `IranKingCaptcha.version` exposes the bundle version.
-- `IranKingCaptcha.fontLicense` exposes the embedded font license text.
-- `IranKingCaptcha.api.mode` is `client-only`.
+- `IrKC.version` exposes the bundle version.
+- `IrKC.fontLicense` exposes the embedded font license text.
+- `IrKC.api.mode` is `client-only`.
+
+## Persian text and font
+
+All Persian UI strings are stored as UTF-8 Base64 and decoded at runtime, so the obfuscator does not split or corrupt Persian characters. The font is embedded directly in the JavaScript as Base64 and loaded through a data URL. The widget does not depend on a locally installed Vazirmatn font or an external font request. The embedded font is applied to all widget descendants.
 
 ## Important security limitation
 
@@ -44,15 +48,15 @@ This build is intentionally 100% client-side. It is suitable for UI demos, low-s
 
 ## Font license
 
-The bundled Vazirmatn v33.003 variable TTF is distributed under the SIL Open Font License 1.1. The full license text is included in the JavaScript bundle. Upstream: https://github.com/rastikerdar/vazirmatn
+The bundled Vazirmatn variable TTF is distributed under the SIL Open Font License 1.1. The full license text is included in the JavaScript bundle. Upstream: https://github.com/rastikerdar/vazirmatn
 
-## Obfuscated single-file build
+## Obfuscated build
 
-The repository includes a pinned `javascript-obfuscator` build and a GitHub Actions workflow. Every push changing `IrKC.js`, `package.json`, or the workflow triggers a build. Download the `IranKingCaptcha-obfuscated` artifact from the Actions run; it contains one ready-to-host file at `dist/IrKC.js`. You can also run the same build locally with:
+The repository includes a pinned `javascript-obfuscator` build and a GitHub Actions workflow. Every push changing `IrKC.js`, `package.json`, or the workflow triggers a build. Download the `IrKC-obfuscated` artifact from the Actions run; it contains one ready-to-host file at `dist/IrKC.js`. Run locally with:
 
 ```bash
 npm install
 npm run build:obf
 ```
 
-Obfuscation only raises the effort required for casual source inspection. It does not make client-side verification secure.
+The build deliberately disables the obfuscator's string-array and split-string transforms. Persian strings are already Base64-encoded in the source and decoded safely by the widget. Obfuscation is not a security boundary.
