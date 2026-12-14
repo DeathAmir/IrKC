@@ -20,15 +20,14 @@
 .ikc-icon:hover{background:#e8ebf0}
 .ikc-stage{width:100%;aspect-ratio:250/150;position:relative;overflow:hidden;border-radius:8px;background:#eef1f5;touch-action:none;user-select:none}
 .ikc-bg{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.ikc-piece{position:absolute;left:0;top:0;width:24%;height:100%;object-fit:fill;pointer-events:none;filter:drop-shadow(0 1px 2px #0005)}
+.ikc-piece{position:absolute;left:8px;top:50px;width:48px;height:48px;object-fit:fill;pointer-events:none;filter:drop-shadow(0 1px 2px #0005)}
 .ikc-track{height:44px;margin-top:12px;position:relative;border-radius:8px;background:#f0f2f5;border:1px solid #e1e5eb;touch-action:none;user-select:none}
-.ikc-progress{position:absolute;right:auto;left:0;top:0;height:100%;width:0;background:#dcecff;border-radius:7px}
+.ikc-progress{position:absolute;left:0;top:0;height:100%;width:0;background:#dcecff;border-radius:7px}
 .ikc-handle{position:absolute;left:0;top:0;width:42px;height:42px;border-radius:7px;border:1px solid #d6dbe3;background:#fff;color:#4e5969;display:grid;place-items:center;box-shadow:0 1px 4px #10182820;cursor:grab;touch-action:none}
 .ikc-handle:active{cursor:grabbing}
 .ikc-hint{position:absolute;inset:0;display:grid;place-items:center;color:#8b929d;font-size:12px;pointer-events:none}
 .ikc-status{min-height:20px;margin-top:9px;font-size:11px;color:#7a8492;text-align:center}
 .ikc-root svg{width:17px;height:17px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ikc-overlay{position:fixed;inset:0;z-index:99998;background:transparent}
 @media(prefers-reduced-motion:no-preference){.ikc-anchor,.ikc-icon,.ikc-handle{transition:all .16s ease}}
 `;
   var ICONS = {
@@ -52,9 +51,9 @@
   }
   function IranKingCaptcha(options){
     if(!(this instanceof IranKingCaptcha)) return new IranKingCaptcha(options);
-    this.options=Object.assign({create:"captcha/create",verify:"captcha/verify",theme:"light",language:"fa",label:"من ربات نیستم",challenge:"قطعه را در جای درست قرار دهید",success:"تأیید شد",error:"دوباره تلاش کنید",tolerance:7,credentials:"include",fontBase64:""},options||{});
+    this.options=Object.assign({theme:"light",language:"fa",label:"من ربات نیستم",challenge:"قطعه را در جای درست قرار دهید",success:"تأیید شد",error:"دوباره تلاش کنید",tolerance:7},options||{});
     injectFont(FONT_BASE64);
-    this.verified=false; this.token=null; this.dragging=false; this.trail={x:[0],y:[0]};
+    this.verified=false;this.token=null;this.dragging=false;this.trail={x:[],y:[]};this.localOnly=true;
   }
   IranKingCaptcha.prototype.mount=function(target){
     var el=typeof target==="string"?document.querySelector(target):target;
@@ -84,53 +83,104 @@
     if(typeof url==="function") return Promise.resolve(url(init));
     return fetch(url,Object.assign({credentials:this.options.credentials},init||{})).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()});
   };
+  function puzzlePath(ctx,x,y){
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+14,y);
+    ctx.bezierCurveTo(x+10,y-9,x+17,y-15,x+24,y-12);
+    ctx.bezierCurveTo(x+31,y-9,x+31,y-2,x+27,y);
+    ctx.lineTo(x+48,y);ctx.lineTo(x+48,y+14);
+    ctx.bezierCurveTo(x+57,y+10,x+63,y+17,x+60,y+24);
+    ctx.bezierCurveTo(x+57,y+31,x+50,y+31,x+48,y+27);
+    ctx.lineTo(x+48,y+48);ctx.lineTo(x+27,y+48);
+    ctx.bezierCurveTo(x+31,y+57,x+24,y+63,x+17,y+60);
+    ctx.bezierCurveTo(x+10,y+57,x+10,y+50,x+14,y+48);
+    ctx.lineTo(x,y+48);ctx.closePath();
+  }
+  function makeChallenge(){
+    var w=250,h=150,size=48,y=50,x=92+Math.floor(Math.random()*90);
+    var c=document.createElement("canvas");c.width=w;c.height=h;
+    var g=c.getContext("2d");
+    var grad=g.createLinearGradient(0,0,w,h);
+    var palettes=[["#14213d","#315b75","#fca311"],["#20243b","#5b477e","#b8a1e3"],["#123b3a","#287271","#a8dadc"],["#3a253c","#865d75","#f2b5a7"],["#1d3557","#457b9d","#a8dadc"]];
+    var p=palettes[Math.floor(Math.random()*palettes.length)];
+    grad.addColorStop(0,p[0]);grad.addColorStop(.58,p[1]);grad.addColorStop(1,p[2]);
+    g.fillStyle=grad;g.fillRect(0,0,w,h);
+    for(var i=0;i<34;i++){
+      var px=Math.random()*w,py=Math.random()*h,r=4+Math.random()*23;
+      g.beginPath();g.arc(px,py,r,0,Math.PI*2);g.fillStyle="rgba(255,255,255,"+(.025+Math.random()*.09)+")";g.fill();
+    }
+    for(var j=0;j<7;j++){
+      g.beginPath();g.moveTo(Math.random()*w,0);g.lineTo(Math.random()*w,h);
+      g.strokeStyle="rgba(255,255,255,.12)";g.lineWidth=1+Math.random()*2;g.stroke();
+    }
+    g.font="bold 19px sans-serif";g.fillStyle="rgba(255,255,255,.18)";
+    g.fillText("IRAN KING",14,28);g.font="12px sans-serif";g.fillText("SECURITY CHECK",15,136);
+    var source=document.createElement("canvas");source.width=w;source.height=h;source.getContext("2d").drawImage(c,0,0);
+    var piece=document.createElement("canvas");piece.width=size+14;piece.height=size+14;
+    var pg=piece.getContext("2d");pg.save();puzzlePath(pg,7,7);pg.clip();
+    pg.drawImage(source,x,y,size,size,7,7,size,size);pg.restore();
+    pg.save();puzzlePath(g,x,y);g.globalCompositeOperation="destination-out";g.fillStyle="#000";g.fill();g.restore();
+    g.save();puzzlePath(g,x,y);g.strokeStyle="rgba(255,255,255,.75)";g.lineWidth=1.5;g.stroke();g.restore();
+    var pc=piece.getContext("2d");pc.save();puzzlePath(pc,7,7);pc.strokeStyle="rgba(255,255,255,.8)";pc.lineWidth=1.5;pc.stroke();pc.restore();
+    return {background:c.toDataURL("image/png"),slider:piece.toDataURL("image/png"),targetX:x,startX:8,range:194};
+  }
   IranKingCaptcha.prototype.load=function(){
-    var self=this; if(!this.panel)return;
-    var status=this.panel.querySelector(".ikc-status"); status.textContent="در حال بارگذاری…";
+    if(!this.panel)return;
+    var self=this,status=this.panel.querySelector(".ikc-status");
+    status.textContent="در حال ساخت تصویر…";
+    this.captcha=makeChallenge();this.captcha.targetY=50;this.position=0;this.dragging=false;
+    var stage=this.panel.querySelector(".ikc-stage"),scale=stage.clientWidth/250;
+    var bg=this.panel.querySelector(".ikc-bg"),piece=this.panel.querySelector(".ikc-piece");
+    bg.src=this.captcha.background;piece.src=this.captcha.slider;
+    piece.style.width=62*scale+"px";piece.style.height=62*scale+"px";
+    piece.style.left=this.captcha.startX*scale+"px";piece.style.top=(this.captcha.targetY||50)*scale+"px";
     this.panel.querySelector(".ikc-handle").style.left="0px";
-    this.panel.querySelector(".ikc-piece").style.left="5px";
     this.panel.querySelector(".ikc-progress").style.width="0";
-    this.trail={x:[0],y:[0]};
-    this.request(this.options.create,{method:"GET"}).then(function(data){
-      self.captcha=data; var bg=data.background||data.data&&data.data.background, piece=data.slider||data.data&&data.data.slider;
-      self.panel.querySelector(".ikc-bg").src=dataUrl(bg);
-      self.panel.querySelector(".ikc-piece").src=dataUrl(piece);
-      status.textContent="";
-    }).catch(function(e){status.textContent="خطا در دریافت کپچا";if(self.options.onError)self.options.onError(e)});
+    this.panel.querySelector(".ikc-hint").textContent="برای تکمیل، بکشید";
+    this.trail={x:[],y:[]};status.textContent="";
   };
   IranKingCaptcha.prototype.bindDrag=function(){
-    var self=this, handle=this.panel.querySelector(".ikc-handle"), track=this.panel.querySelector(".ikc-track");
-    handle.addEventListener("pointerdown",function(e){if(!self.captcha)return;self.dragging=true;self.startX=e.clientX;self.startY=e.clientY;self.startLeft=parseFloat(handle.style.left)||0;self.trail={x:[0],y:[0]};handle.setPointerCapture(e.pointerId)});
+    var self=this,handle=this.panel.querySelector(".ikc-handle"),track=this.panel.querySelector(".ikc-track");
+    handle.addEventListener("pointerdown",function(e){
+      if(!self.captcha)return;
+      self.dragging=true;self.startX=e.clientX;self.startLeft=parseFloat(handle.style.left)||0;
+      self.trail={x:[],y:[]};handle.setPointerCapture(e.pointerId);
+    });
     handle.addEventListener("pointermove",function(e){
       if(!self.dragging)return;
-      var max=track.clientWidth-handle.offsetWidth, x=Math.max(0,Math.min(max,self.startLeft+e.clientX-self.startX)), y=e.clientY-self.startY;
-      handle.style.left=x+"px";self.panel.querySelector(".ikc-progress").style.width=(x+handle.offsetWidth)+"px";
-      var stage=self.panel.querySelector(".ikc-stage"), ratio=stage.clientWidth/track.clientWidth;
-      self.panel.querySelector(".ikc-piece").style.left=(5+x*ratio*0.86)+"px";
-      self.trail.x.push(x);self.trail.y.push(y);
+      var max=Math.max(1,track.clientWidth-handle.offsetWidth);
+      var x=Math.max(0,Math.min(max,self.startLeft+e.clientX-self.startX));
+      var stage=self.panel.querySelector(".ikc-stage"),scale=stage.clientWidth/250;
+      var range=self.captcha.range,position=self.captcha.startX+(x/max)*range;
+      self.position=position;handle.style.left=x+"px";
+      self.panel.querySelector(".ikc-progress").style.width=(x+handle.offsetWidth)+"px";
+      self.panel.querySelector(".ikc-piece").style.left=position*scale+"px";
+      self.trail.x.push(Math.round(x));self.trail.y.push(Math.round(e.clientY));
     });
-    handle.addEventListener("pointerup",function(){if(!self.dragging)return;self.dragging=false;self.submit()});
+    handle.addEventListener("pointerup",function(){if(self.dragging){self.dragging=false;self.submit()}});
     handle.addEventListener("pointercancel",function(){if(self.dragging){self.dragging=false;self.load()}});
   };
   IranKingCaptcha.prototype.submit=function(){
-    var self=this, track=this.panel.querySelector(".ikc-track"), handle=this.panel.querySelector(".ikc-handle");
-    var x=(parseFloat(handle.style.left)||0)/(track.clientWidth-handle.offsetWidth)*225;
-    var body={response:5+0.86*x,trail:this.trail};
-    this.panel.querySelector(".ikc-status").textContent="در حال بررسی…";
-    (typeof this.options.verify==="function" ? Promise.resolve(this.options.verify(body.response,body.trail)) : this.request(this.options.verify,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})).then(function(result){
-      if(result&&result.result==="success"&&result.token){
-        self.verified=true;self.token=result.token;self.close();
-        var check=self.root.querySelector(".ikc-check");check.innerHTML=svg("check");check.style.color="#16a36a";check.style.borderColor="#16a36a";
-        self.root.querySelector(".ikc-label").textContent=self.options.success;
-        if(self.options.onSuccess)self.options.onSuccess(result.token);
-      }else{self.panel.querySelector(".ikc-status").textContent=self.options.error;setTimeout(function(){self.load()},650)}
-    }).catch(function(e){self.panel.querySelector(".ikc-status").textContent="خطا در اعتبارسنجی";if(self.options.onError)self.options.onError(e)});
+    if(!this.panel||!this.captcha)return;
+    var status=this.panel.querySelector(".ikc-status");
+    status.textContent="در حال بررسی…";
+    var ok=Math.abs(this.position-this.captcha.targetX)<=Number(this.options.tolerance||7);
+    var self=this;
+    if(ok){
+      this.verified=true;this.token=null;this.close();
+      var check=this.root.querySelector(".ikc-check");check.innerHTML=svg("check");check.style.color="#16a36a";check.style.borderColor="#16a36a";
+      this.root.querySelector(".ikc-label").textContent=this.options.success;
+      if(this.options.onSuccess)this.options.onSuccess({verified:true,local:true,secure:false});
+    }else{
+      status.textContent=this.options.error;
+      if(this.options.onError)this.options.onError(new Error("Captcha mismatch"));
+      setTimeout(function(){if(self.panel)self.load()},700);
+    }
   };
-  IranKingCaptcha.prototype.reset=function(){this.verified=false;this.token=null;if(this.root){this.root.querySelector(".ikc-check").innerHTML="";this.root.querySelector(".ikc-label").textContent=this.options.label}};
+  IranKingCaptcha.prototype.reset=function(){this.verified=false;this.token=null;if(this.root){this.root.querySelector(".ikc-check").innerHTML="";this.root.querySelector(".ikc-label").textContent=this.options.label}if(this.panel)this.load()};
   IranKingCaptcha.prototype.destroy=function(){this.close();if(this.el)this.el.innerHTML="";this.el=null;this.root=null};
   IranKingCaptcha.render=function(target,options){return new IranKingCaptcha(options).mount(target)};
-  IranKingCaptcha.version=VERSION;
+  IranKingCaptcha.version="2.0.0";
   IranKingCaptcha.fontLicense=FONT_LICENSE;
-  IranKingCaptcha.api={create:"GET",verify:"POST"};
+  IranKingCaptcha.api={mode:"client-only",create:"Canvas",verify:"local"};
   global.IranKingCaptcha=IranKingCaptcha;
 })(typeof window!=="undefined"?window:this);
