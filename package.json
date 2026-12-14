@@ -1,0 +1,12 @@
+{
+  "name": "irankingcaptcha",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Build tooling for the self-contained IranKingCaptcha browser bundle",
+  "scripts": {
+    "build:obf": "javascript-obfuscator IrKC.js --output dist/IrKC.js --compact true --control-flow-flattening false --dead-code-injection false --string-array true --string-array-encoding base64 --string-array-threshold 0.65 --rename-globals false --self-defending false --simplify true --split-strings true --split-strings-chunk-length 10"
+  },
+  "devDependencies": {
+    "javascript-obfuscator": "4.1.1"
+  }
+}
