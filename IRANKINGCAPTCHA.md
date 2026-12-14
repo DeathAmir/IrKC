@@ -45,8 +45,8 @@ Use this mode to show a full-screen verification overlay automatically when the 
 - animationDuration: success display duration; defaults to 1800 ms.
 - retryDelay: delay before refreshing a failed attempt; defaults to 850 ms.
 - antiBot: enable basic interaction heuristics; defaults to true.
-- minInteractionTime: minimum pointer-drag duration; defaults to 120 ms.
-- minPointerSamples: minimum recorded pointer samples; defaults to 2.
+- minInteractionTime: minimum pointer-drag duration; defaults to 180 ms.
+- minPointerSamples: minimum recorded pointer samples; defaults to 3.
 - serverToken: optional server-issued session/challenge token passed to the verification hook.
 - verify(payload): optional synchronous or asynchronous application callback. Return true or { verified: true } to accept; any other result rejects. The payload includes a challenge ID, server token, attempt number, local match flag, and interaction telemetry.
 - onOpen(), onClose(): lifecycle callbacks.
@@ -65,7 +65,7 @@ Use this mode to show a full-screen verification overlay automatically when the 
 
 ## Security model
 
-The built-in puzzle is generated and checked in the browser. Basic anti-bot heuristics (drag duration and pointer samples) only deter unsophisticated automation; they are not proof of a human and can be bypassed by a determined bot or modified browser.
+The built-in puzzle is generated and checked in the browser. Basic anti-bot heuristics (trusted pointer events, drag duration, pointer samples, and movement speed) only deter unsophisticated automation; they are not proof of a human and can be bypassed by a determined bot or modified browser.
 
 The optional verify(payload) hook lets an application ask its backend for an additional decision, but it does not make the locally generated puzzle server-verifiable. For meaningful protection on login, registration, payments, or sensitive forms, the backend must issue a one-time challenge bound to a session, validate a server-held answer or signed proof, enforce expiry and replay protection, rate-limit attempts, and make the protected action conditional on that server response. Never trust instance.verified, onSuccess, or a client-supplied localMatch as authorization.
 
